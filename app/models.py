@@ -5,6 +5,10 @@ from typing import Optional
 from sqlmodel import SQLModel, Field
 
 
+def utc_now():
+    return datetime.now(timezone.utc)
+
+
 class Product(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
 
@@ -19,9 +23,103 @@ class Product(SQLModel, table=True):
     content_markdown: str
 
     suggested_price_usd: float = 0.0
+    suggested_price_gel: float = 0.0
 
     status: str = "draft"
 
-    created_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc)
+    created_at: datetime = Field(default_factory=utc_now)
+
+
+class Payment(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+
+    product_id: int = Field(foreign_key="product.id")
+
+    amount: float
+    currency: str = "GEL"
+
+    payment_method: str = "bank_transfer"
+    status: str = "pending"
+
+    reference: Optional[str] = None
+
+    created_at: datetime = Field(default_factory=utc_now)
+    confirmed_at: Optional[datetime] = None
+
+
+class ServiceRecord(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+
+    service_id: str = Field(index=True, unique=True)
+
+    name: str
+    description: str
+    category: str
+
+    price_usd: float
+    estimated_hours: float
+
+    status: str = "draft"
+
+    created_at: datetime = Field(default_factory=utc_now)
+    updated_at: datetime = Field(default_factory=utc_now)
+
+
+class ServiceOrderRecord(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+
+    order_id: str = Field(index=True, unique=True)
+
+    service_id: str = Field(
+        foreign_key="servicerecord.service_id",
+        index=True
     )
+
+    customer_reference: str
+
+    amount_usd: float
+    status: str = "pending"
+
+    requirements: str = ""
+
+    result_reference: Optional[str] = None
+    payment_reference: Optional[str] = None
+
+    created_at: datetime = Field(default_factory=utc_now)
+    updated_at: datetime = Field(default_factory=utc_now)
+
+
+class IncomeOpportunityRecord(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+
+    external_id: Optional[str] = Field(
+        default=None,
+        index=True
+    )
+
+    title: str
+    channel: str
+
+    description: str = ""
+
+    expected_revenue: float = 0.0
+    total_costs: float = 0.0
+    expected_profit: float = 0.0
+
+    estimated_hours: float = 1.0
+    profit_per_hour: float = 0.0
+
+    confidence: float = 0.5
+    risk: float = 0.5
+    score: float = 0.0
+
+    status: str = "review_required"
+
+    verified: bool = False
+
+    source: Optional[str] = None
+    source_url: Optional[str] = None
+
+    created_at: datetime = Field(default_factory=utc_now)
+    updated_at: datetime = Field(default_factory=utc_now)
+
