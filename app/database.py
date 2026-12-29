@@ -1,12 +1,18 @@
 
 from sqlmodel import SQLModel, create_engine, Session
+
 from app.config import settings
+
+# Import all models so SQLModel registers every table.
+from app import models
 
 
 connect_args = {}
 
 if settings.DATABASE_URL.startswith("sqlite"):
-    connect_args = {"check_same_thread": False}
+    connect_args = {
+        "check_same_thread": False
+    }
 
 
 engine = create_engine(
@@ -17,6 +23,11 @@ engine = create_engine(
 
 
 def create_db_and_tables():
+    """
+    Create missing database tables.
+
+    Existing tables and records are preserved.
+    """
     SQLModel.metadata.create_all(engine)
 
 
