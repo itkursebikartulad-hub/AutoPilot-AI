@@ -2,11 +2,10 @@
 from sqlmodel import SQLModel, create_engine, Session
 
 from app.config import settings
-
-# Import all models so SQLModel registers every table.
 from app import models
 
 
+# SQLite-ისთვის საჭიროა სპეციალური პარამეტრი
 connect_args = {}
 
 if settings.DATABASE_URL.startswith("sqlite"):
@@ -15,6 +14,7 @@ if settings.DATABASE_URL.startswith("sqlite"):
     }
 
 
+# მონაცემთა ბაზასთან კავშირი
 engine = create_engine(
     settings.DATABASE_URL,
     echo=False,
@@ -22,15 +22,12 @@ engine = create_engine(
 )
 
 
+# ყველა მოდელის ცხრილის შექმნა
 def create_db_and_tables():
-    """
-    Create missing database tables.
-
-    Existing tables and records are preserved.
-    """
     SQLModel.metadata.create_all(engine)
 
 
+# მონაცემთა ბაზის სესია
 def get_session():
     with Session(engine) as session:
         yield session
